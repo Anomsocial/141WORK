@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>141Work</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6a7280;--bd:#e1e4e9;--ac:#2f6bff;--ok:#bef264;--am:#f4de62;--co:#e5574d;--fa:#fff;--dn:#6cc0fa;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--tx:#eceef2;--mu:#9aa2b0;--bd:#2d323b;--ac:#6b96ff;--ok:#7aa83a;--am:#b79f25;--co:#b93d35;--fa:#1d2026;--dn:#2f7fb8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1d2026;--tx:#eceef2;--mu:#9aa2b0;--bd:#2d323b;--ac:#6b96ff;--ok:#7aa83a;--am:#b79f25;--co:#b93d35;--fa:#1d2026;--dn:#2f7fb8;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h1 b{color:var(--ac)}
+h2{font-size:18px;margin:22px 0 8px}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}
+button:hover{border-color:var(--ac)}
+nav button{border:0;background:none;font-weight:700;text-transform:uppercase;font-size:13px;color:var(--ac)}
+nav button.on{background:var(--card);box-shadow:0 1px 3px #0003}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.sec{font-weight:700;padding:8px 12px;border-radius:8px 8px 0 0;background:var(--bd);display:flex;justify-content:space-between;margin-top:14px}
+.it{padding:9px 12px;border:1px solid var(--bd);border-top:0;background:var(--fa);display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.it.s-fait{background:var(--dn)}
+.it.s-valid{background:var(--ok)}
+.it.s-amel{background:var(--am)}
+.it.s-corr{background:var(--co);color:#fff}
+.it.s-rendu{background:#a7f3d0}
+.it.late{border-left:5px solid var(--co)}
+.it small{opacity:.8}
+.meta{flex:1;min-width:220px}
+.act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tg{font-size:11px;text-transform:uppercase;font-weight:700;margin-left:6px;opacity:.85}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mu);align-items:center}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--bd);vertical-align:-2px;margin-right:4px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px;border-bottom:1px solid var(--bd)}
+tr.cl{cursor:pointer}
+tr.cl:hover{background:var(--bg)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--bd);min-width:110px}
+.bar span{display:block}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mu{color:var(--mu)}
+.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+textarea{width:100%;min-height:60px}
+.link{width:min(320px,100%)}
+.badge{font-size:11px;font-weight:700;padding:2px 6px;border-radius:5px;background:var(--co);color:#fff}
+.badge.soon{background:var(--am);color:#000}
+.badge.today{background:#fb923c;color:#000}
+.badge.sent{background:var(--ok);color:#000}
+.help li{margin:6px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+const ST=[
+["Introduction, choix du problème",1,[
+["1. Introduction à l’innovation","P",30],
+["2. Qu’est-ce qu’un pitch ?","P",45],
+["3. Définition des environnements","E",45],
+["4. Présentation Michel Yerly - FAIRTIQ","P",15],
+["5. Préparer l’interview de Michel Yerly - FAIRTIQ","A",60],
+["6. Expérimentation du brainstorming","A",30],
+["7. Définition des groupes","P",10],
+["8. Brainstorming","A",45],
+["9. Définition des personas","E",60],
+["10. Test des chatbots persona","E",90],
+["11. Création d’user-stories","E",90],
+["12. Peaufiner votre problème avec l’IA","E",60],
+["13. Remplir votre rapport personnel","E",20]
+]],
+["Génération d’idées + SWOT",2,[
+["Innovation et digitalisation","P",1],
+["Rappel théorique sur les diagrammes Use-Case","P",20],
+["Créer un diagramme Use-Case pour chaque solution…","E",90],
+["Intro… (titre masqué)","P",15],
+["Wooclap : classer les arguments (Forces, Faiblesses, Risques, Opportunités)","E",10],
+["Faire une analyse SWOT sur la base d’un scénario fictif","A",60],
+["Créer un SWOT pour le projet de module","A",75],
+["Debriefing de l’interview de Michel Yerly - FAIRTIQ","A",45],
+["Étude de marché primaire avec sondage","A",120]
+]],
+["Étude de marché",3,[
+["2. Introduction à l’étude de marché","P",45],
+["Définir une problématique EMF observable à la pause…","E",45],
+["Réaliser l’observation (EMF)","A",30],
+["Étude de marché de votre problème et solution","E",270],
+["Faire une étude de marché secondaire","E",90],
+["Analyse de l’offre et de la concurrence","E",60],
+["Traiter les données et les représenter. Étude primaire (observation) + étude secondaire (1)","A",90],
+["Analyse… potentiel (titre masqué)","",0],
+["Traiter les données et les représenter. Étude primaire…","A",90],
+["Faire une étude de marché secondaire (1)","E",90]
+]],
+["Business model canevas",4,[
+["2. Exemple d’activité","E",120]
+]],
+["Pitch final",5,[
+["Définir ensemble les critères d’un bon pitch","E",120],
+["Préparer son pitch","",0],
+["Préparer son poster","",0],
+["S’entraîner à pitcher","",0],
+["Évaluer les pitches","",0]
+]],
+["Remédiation / Coaching",6,[
+["2. Exemple d’activité","E",120]
+]]
+];
+
+const TY={P:"Présentation",E:"Exercice",A:"Atelier"};
+const LB={
+todo:"À faire",
+fait:"Terminé par l’apprenti",
+rendu:"Rendu",
+valid:"Validé",
+amel:"À améliorer",
+corr:"À corriger"
+};
+
+const ALL=[];
+ST.forEach((s,i)=>s[2].forEach((t,j)=>ALL.push({id:i+"-"+j,s:i,n:t[0],ty:t[1],m:t[2]})));
+
+const $=(t,a,...k)=>{
+const e=document.createElement(t);
+for(const x in a||{}){
+if(x==="c")e.className=a[x];
+else if(x.startsWith("on"))e[x]=a[x];
+else e.setAttribute(x,a[x]);
+}
+k.flat(9).forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c==null||c===false?"":c)));
+return e;
+};
+
+let db,uid,isT=false,asS=false,tab="liv",sel=null,ready=false,failed=false,jrSearch="";
+const T=()=>isT&&!asS;
+const D={roster:[],students:{},prog:{},cal:[],jr:[]};
+
+const P=u=>D.prog[u]||{};
+const G=(u,id)=>P(u)["k_"+id]||{};
+
+function stat(u,id){
+const g=G(u,id);
+if(g.st)return g.st;
+if(g.done&&g.link)return"rendu";
+if(g.done)return"fait";
+return"todo";
+}
+
+function notifyError(message){
+alert(message);
+}
+
+function save(u,id,patch){
+const cur=G(u,id);
+return db.doc("progress/"+u).set({
+...P(u),
+["k_"+id]:{...cur,...patch}
+}).catch(()=>{
+notifyError("Erreur : les données n’ont pas pu être enregistrées. Vérifie ta connexion.");
+});
+}
+
+const fmt=d=>new Date(d+"T12:00").toLocaleDateString("fr-CH",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+const today=()=>new Date().toISOString().slice(0,10);
+
+function dueInfo(t,g){
+if(!g.due)return null;
+const diff=Math.round((new Date(g.due+"T12:00")-new Date(today()+"T12:00"))/864e5);
+if(diff<0)return{text:"En retard",cls:""};
+if(diff===0)return{text:"À rendre aujourd’hui",cls:"today"};
+if(diff<=3)return{text:"À rendre dans "+diff+" j",cls:"soon"};
+return{text:"À rendre dans "+diff+" j",cls:"sent"};
+}
+
+function counts(u){
+let f=0,v=0,c=0,r=0;
+ALL.forEach(t=>{
+const s=stat(u,t.id);
+if(s!=="todo")f++;
+if(s==="valid")v++;
+if(s==="corr"||s==="amel")c++;
+if(s==="rendu")r++;
+});
+return{f,v,c,r,n:ALL.length};
+}
+
+function bar(u){
+const k=counts(u);
+const w=x=>(x/k.n*100)+"%";
+return $("div",{c:"bar"},
+$("span",{style:"width:"+w(k.v)+";background:var(--ok)"}),
+$("span",{style:"width:"+w(k.c)+";background:var(--co)"}),
+$("span",{style:"width:"+w(k.r)+";background:#22c55e"}),
+$("span",{style:"width:"+w(k.f-k.v-k.c-k.r)+";background:var(--dn)"})
+);
+}
+
+function legend(){
+return $("div",{c:"leg"},
+$("b",{},"Légende :"),
+$("span",{},$("i",{style:"background:var(--fa)"}),LB.todo),
+$("span",{},$("i",{style:"background:var(--dn)"}),LB.fait),
+$("span",{},$("i",{style:"background:#22c55e"}),LB.rendu),
+$("span",{},$("i",{style:"background:var(--ok)"}),LB.valid),
+$("span",{},$("i",{style:"background:var(--am)"}),LB.amel),
+$("span",{},$("i",{style:"background:var(--co)"}),LB.corr)
+);
+}
+
+function item(u,t,teach){
+const g=G(u,t.id);
+const s=stat(u,t.id);
+const due=dueInfo(t,g);
+
+const meta=$("div",{c:"meta"},
+$("div",{},t.n,$("span",{c:"tg"},LB[s])),
+$("small",{},[t.ty?TY[t.ty]:"",t.m?" · "+t.m+" min":""].join("")),
+due?$("div",{},$("span",{c:"badge "+due.cls},due.text)):"",
+g.link?$("div",{},$("a",{href:g.link,target:"_blank",rel:"noopener"},"🔗 Ouvrir le travail")):"",
+g.cm?$("div",{},$("small",{},"💬 Enseignant : "+g.cm)):""
+);
+
+const act=$("div",{c:"act"});
+
+if(teach){
+[["valid","Valider"],["amel","À améliorer"],["corr","À corriger"]].forEach(([k,l])=>{
+act.append($("button",{onclick:()=>save(u,t.id,{st:g.st===k?null:k})},(g.st===k?"✓ ":"")+l));
+});
+
+const dueInput=$("input",{type:"date",value:g.due||"",title:"Date limite"});
+dueInput.onchange=()=>save(u,t.id,{due:dueInput.value||null});
+act.append(dueInput);
+
+const comment=$("input",{placeholder:"Commentaire",value:g.cm||"",style:"width:170px"});
+comment.onchange=()=>save(u,t.id,{cm:comment.value});
+act.append(comment);
+}else{
+const link=$("input",{c:"link",placeholder:"Lien OneDrive, Teams, Drive, GitHub…",value:g.link||""});
+link.onchange=()=>{
+const value=link.value.trim();
+save(u,t.id,{link:value,done:value?true:g.done});
+};
+act.append(link);
+
+if(g.st==="valid"){
+act.append($("span",{c:"tg"},"🔒 Validé"));
+}else{
+act.append($("button",{
+c:g.done?"p":"",
+onclick:()=>{
+if(G(u,t.id).st==="valid")return;
+save(u,t.id,{done:!g.done,at:Date.now()});
+}
+},g.done?"✓ Terminé":"Marquer terminé"));
+}
+}
+
+return $("div",{c:"it s-"+s+(due&&due.text==="En retard"?" late":"")},meta,act);
+}
+
+function list(u,teach){
+return ST.map((s,i)=>{
+const ts=ALL.filter(t=>t.s===i);
+const k=ts.filter(t=>stat(u,t.id)!=="todo").length;
+return $("div",{},
+$("div",{c:"sec"},
+$("span",{},(i+1)+". "+s[0]+" · semaine "+s[1]),
+$("span",{c:"mu"},k+"/"+ts.length)
+),
+ts.map(t=>item(u,t,teach))
+);
+});
+}
+
+function journal(u,edit){
+const mine=D.jr.filter(j=>j.uid===u).sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
+
+const filtered=mine.filter(j=>{
+if(!jrSearch)return true;
+const t=ALL.find(a=>a.id===j.t);
+const text=(j.x+" "+(t?t.n:"")+" "+j.d).toLowerCase();
+return text.includes(jrSearch.toLowerCase());
+});
+
+const total=mine.reduce((sum,j)=>sum+(+j.min||0),0);
+const hours=Math.floor(total/60);
+const minutes=total%60;
+
+const out=$("div",{});
+
+out.append($("div",{c:"card"},
+$("b",{},"Total enregistré : "+hours+" h "+String(minutes).padStart(2,"0")),
+$("p",{c:"mu"},"Le total concerne toutes les entrées du journal, même celles qui ne sont pas affichées par la recherche.")
+));
+
+const search=$("input",{placeholder:"Rechercher dans le journal…",value:jrSearch,style:"width:100%"});
+search.oninput=()=>{jrSearch=search.value;render();};
+out.append($("div",{c:"card"},search));
+
+if(edit){
+const d=$("input",{type:"date",value:today()});
+const m=$("input",{type:"number",placeholder:"Minutes",min:0,style:"width:100px"});
+const s=$("select",{},
+$("option",{value:""},"— livrable (optionnel) —"),
+ALL.map(t=>$("option",{value:t.id},t.n.slice(0,60)))
+);
+const x=$("textarea",{placeholder:"Qu’as-tu fait aujourd’hui ?"});
+
+out.append($("div",{c:"card"},
+$("div",{c:"row"},d,m,s),
+x,
+$("div",{style:"margin-top:8px"},
+$("button",{c:"p",onclick:()=>{
+if(!x.value.trim())return;
+db.collection("journal").add({
+uid:u,
+d:d.value,
+min:+m.value||0,
+t:s.value,
+x:x.value.trim(),
+ts:Date.now()
+}).catch(()=>notifyError("Erreur : l’entrée n’a pas pu être ajoutée."));
+x.value="";
+}},"Ajouter au journal")
+)
+));
+}
+
+if(!filtered.length){
+out.append($("p",{c:"mu"},"Aucune entrée trouvée."));
+}
+
+filtered.forEach(j=>{
+const t=ALL.find(a=>a.id===j.t);
+out.append($("div",{c:"card"},
+$("b",{},fmt(j.d)),
+j.min?" · "+j.min+" min":"",
+t?$("div",{c:"mu"},"↳ "+t.n):"",
+$("div",{},j.x),
+edit?$("button",{
+style:"margin-top:6px",
+onclick:()=>{
+if(confirm("Supprimer cette entrée du journal ?")){
+db.doc("journal/"+j.id).delete().catch(()=>notifyError("Erreur : suppression impossible."));
+}
+}
+},"Supprimer"):""
+));
+});
+
+return out;
+}
+
+function calendar(){
+const out=$("div",{});
+
+if(T()){
+const d=$("input",{type:"date",value:today()});
+const t=$("input",{placeholder:"Titre (ex. Rendu pitch)",style:"flex:1;min-width:180px"});
+
+out.append($("div",{c:"card row"},d,t,
+$("button",{c:"p",onclick:()=>{
+if(t.value.trim()){
+db.collection("cal").add({d:d.value,t:t.value.trim()}).catch(()=>notifyError("Erreur : l’échéance n’a pas pu être ajoutée."));
+t.value="";
+}
+}},"Ajouter")
+));
+}
+
+const L=[...D.cal].sort((a,b)=>a.d.localeCompare(b.d));
+
+if(!L.length){
+out.append($("p",{c:"mu"},"Aucune échéance."));
+}
+
+L.forEach(e=>{
+const n=Math.round((new Date(e.d+"T12:00")-new Date(today()+"T12:00"))/864e5);
+out.append($("div",{c:"it",style:"border-top:1px solid var(--bd);border-radius:8px;margin-bottom:6px;background:"+(n<0?"var(--bg)":n<=3?"var(--am)":"var(--card)")},
+$("div",{c:"meta"},
+$("b",{},e.t),
+$("div",{c:"mu"},fmt(e.d))
+),
+$("span",{},n<0?"passé":n===0?"aujourd’hui":"dans "+n+" j"),
+T()?$("button",{onclick:()=>{
+if(confirm("Supprimer cette échéance ?")){
+db.doc("cal/"+e.id).delete().catch(()=>notifyError("Erreur : suppression impossible."));
+}
+}},"✕"):""
+));
+});
+
+return out;
+}
+
+function imp(){
+const f=$("input",{type:"file",accept:".xlsx,.xls,.csv"});
+const o=$("div",{c:"mu"});
+
+f.onchange=async()=>{
+try{
+const wb=XLSX.read(await f.files[0].arrayBuffer());
+const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1});
+const names=[...new Set(rows.map(r=>String(r[0]||"").trim()).filter(x=>x&&!/^(nom|apprenti|élève|eleve|name)/i.test(x)))];
+
+for(const n of names){
+await db.doc("roster/"+n.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,60)).set({n});
+}
+
+o.textContent=names.length+" apprentis importés.";
+}catch(e){
+o.textContent="Erreur d’import : vérifie le fichier (noms en colonne A).";
+}
+};
+
+return $("div",{c:"card"},
+$("p",{},"Importe un fichier Excel avec un nom d’apprenti par ligne (colonne A). Les apprentis choisiront leur nom à la première connexion."),
+f,
+o,
+$("h2",{},"Liste importée ("+D.roster.length+")"),
+$("div",{c:"row"},D.roster.map(r=>$("span",{c:"card",style:"margin:0;padding:4px 10px"},
+r.n,
+$("button",{
+style:"border:0;padding:0 0 0 8px",
+onclick:()=>{
+if(confirm("Supprimer "+r.n+" de la liste ?")){
+db.doc("roster/"+r.id).delete().catch(()=>notifyError("Erreur : suppression impossible."));
+}
+}
+},"✕")
+)))
+);
+}
+
+function exportCSV(){
+const rows=[["Apprenti","Livrable","Statut","Date limite","Lien de remise","Commentaire enseignant"]];
+
+Object.keys(D.students).forEach(u=>{
+ALL.forEach(t=>{
+const g=G(u,t.id);
+rows.push([
+D.students[u].n||"",
+t.n,
+LB[stat(u,t.id)],
+g.due||"",
+g.link||"",
+g.cm||""
+]);
+});
+});
+
+const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(";")).join("\n");
+const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8;"});
+const a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="141Work-progression.csv";
+a.click();
+}
+
+function overview(){
+if(sel){
+const nm=(D.students[sel]||{}).n||"?";
+const k=counts(sel);
+
+return $("div",{},
+$("button",{onclick:()=>{sel=null;render()}},"← Retour"),
+$("h2",{},nm),
+$("div",{c:"card"},
+$("b",{},k.f+"/"+ALL.length+" terminés · "+k.v+" validés · "+k.r+" rendus"),
+bar(sel)
+),
+legend(),
+list(sel,true),
+$("h2",{},"Journal de travail"),
+journal(sel,false)
+);
+}
+
+const S=Object.keys(D.students).map(u=>({u,n:D.students[u].n})).sort((a,b)=>a.n.localeCompare(b.n));
+const claimed=S.map(s=>s.n.toLowerCase());
+const wait=D.roster.filter(r=>!claimed.includes(r.n.toLowerCase()));
+
+return $("div",{},
+legend(),
+$("div",{c:"card row"},
+$("button",{c:"p",onclick:exportCSV},"⬇ Exporter la progression (CSV)")
+),
+$("div",{c:"card"},
+$("table",{},
+$("tr",{},["Apprenti","Avancement","Terminés","Validés","Rendus","À revoir"].map(h=>$("th",{},h))),
+S.map(s=>{
+const k=counts(s.u);
+return $("tr",{c:"cl",onclick:()=>{sel=s.u;render()}},
+$("td",{},s.n),
+$("td",{},bar(s.u)),
+$("td",{},k.f+"/"+k.n),
+$("td",{},k.v),
+$("td",{},k.r),
+$("td",{},k.c)
+);
+})
+)
+),
+S.length?"":$("p",{c:"mu"},"Aucun apprenti inscrit pour l’instant : partage le lien, ils s’inscrivent seuls."),
+wait.length?$("p",{c:"mu"},"Pas encore inscrits : "+wait.map(r=>r.n).join(", ")):""
+);
+}
+
+function register(){
+const free=D.roster.filter(r=>!Object.values(D.students).some(s=>s.n.toLowerCase()===r.n.toLowerCase()));
+const s=$("select",{},
+$("option",{value:""},"— choisis ton nom —"),
+free.map(r=>$("option",{value:r.n},r.n))
+);
+const i=$("input",{placeholder:"…ou écris ton nom"});
+
+return $("div",{c:"card"},
+$("h2",{},"Bienvenue 👋 Inscris-toi"),
+$("p",{c:"mu"},"Choisis ton nom dans la liste. Il sera relié à ton suivi, ton journal et tes livrables."),
+$("div",{c:"row"},free.length?s:"",i,
+$("button",{c:"p",onclick:()=>{
+const n=(i.value||s.value).trim();
+if(n){
+db.doc("students/"+uid).set({n}).catch(()=>notifyError("Erreur : inscription impossible."));
+}
+}},"Valider")
+)
+);
+}
+
+function help(){
+return $("div",{c:"card"},
+$("h2",{},"Comment utiliser 141Work"),
+$("ul",{c:"help"},
+$("li",{},"Choisis ton nom lors de la première connexion."),
+$("li",{},"Coche les livrables que tu as terminés."),
+$("li",{},"Ajoute un lien OneDrive, Teams, Google Drive ou GitHub dans le champ « Lien de remise »."),
+$("li",{},"L’enseignant peut valider ton travail, demander une amélioration ou une correction."),
+$("li",{},"Consulte les commentaires de l’enseignant directement dans la liste des livrables."),
+$("li",{},"Écris dans ton journal après chaque séance et indique le temps travaillé."),
+$("li",{},"Surveille les dates limites : les travaux en retard sont signalés en rouge.")
+)
+);
+}
+
+function render(){
+const app=document.getElementById("app");
+
+const head=$("header",{},
+$("h1",{},$("b",{},"141"),"Work"),
+isT?$("button",{c:"p",onclick:()=>{
+asS=!asS;
+tab=asS?"liv":"ov";
+sel=null;
+render();
+}},asS?"↩ Retour enseignant":"Tester en apprenti"):"",
+asS&&D.students[uid]?$("button",{onclick:()=>{
+if(confirm("Supprimer ton profil de test ?")){
+db.doc("students/"+uid).delete().catch(()=>notifyError("Erreur : suppression impossible."));
+db.doc("progress/"+uid).delete().catch(()=>notifyError("Erreur : suppression impossible."));
+D.jr.filter(j=>j.uid===uid).forEach(j=>db.doc("journal/"+j.id).delete().catch(()=>notifyError("Erreur : suppression impossible.")));
+}
+}},"Me désinscrire"):"",
+$("nav",{},(T()?[
+["ov","Apprentis"],
+["cal","Calendrier"],
+["imp","Import Excel"],
+["help","Aide"]
+]:D.students[uid]?[
+["liv","Livrables"],
+["jr","Journal"],
+["cal","Calendrier"],
+["help","Aide"]
+]:[]).map(([k,l])=>$("button",{c:tab===k?"on":"",onclick:()=>{tab=k;sel=null;render()}},l)))
+);
+
+let body;
+
+if(failed){
+body=$("p",{},"Connecte-toi à claude.ai pour utiliser 141Work.");
+}else if(!ready){
+body=$("p",{c:"mu"},"Chargement…");
+}else if(T()){
+if(!["ov","cal","imp","help"].includes(tab))tab="ov";
+body=tab==="ov"?overview():tab==="cal"?calendar():tab==="imp"?imp():help();
+}else if(!D.students[uid]){
+body=register();
+}else{
+if(!["liv","jr","cal","help"].includes(tab))tab="liv";
+const me=D.students[uid].n;
+
+body=tab==="liv"?$("div",{},
+$("p",{},"Salut ",$("b",{},me)," — ",counts(uid).f+"/"+ALL.length+" terminés"),
+bar(uid),
+$("p",{}),
+legend(),
+list(uid,false)
+):tab==="jr"?journal(uid,true):tab==="cal"?calendar():help();
+}
+
+app.replaceChildren(head,body);
+}
+
+const snap=(col,fn)=>db.collection(col).onSnapshot(s=>{
+fn(s.docs);
+render();
+},()=>{
+notifyError("Erreur : impossible de charger les données. Vérifie ta connexion.");
+});
+
+(async()=>{
+render();
+
+try{
+const u=await claude.use("user");
+db=await claude.use("db");
+
+if(!u||!db){
+failed=true;
+return render();
+}
+
+uid=await u.id();
+isT=await u.canEdit();
+
+snap("roster",d=>D.roster=d.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.n.localeCompare(b.n)));
+
+snap("students",d=>{
+D.students={};
+d.forEach(x=>D.students[x.id]=x.data());
+ready=true;
+});
+
+snap("progress",d=>{
+D.prog={};
+d.forEach(x=>D.prog[x.id]=x.data());
+});
+
+snap("cal",d=>D.cal=d.map(x=>({id:x.id,...x.data()})));
+snap("journal",d=>D.jr=d.map(x=>({id:x.id,...x.data()})));
+
+setTimeout(()=>{
+if(!ready){
+ready=true;
+render();
+}
+},8000);
+
+}catch(e){
+failed=true;
+render();
+}
+})();
+</script>
+</body>
+</html>
