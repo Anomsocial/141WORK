@@ -30,7 +30,7 @@ nav button.on{background:var(--card);box-shadow:0 1px 3px #0003}
 .it.s-valid{background:var(--ok)}
 .it.s-amel{background:var(--am)}
 .it.s-corr{background:var(--co);color:#fff}
-.it.s-rendu{background:#a7f3d0}
+.it.s-rendu{background:#a7f3d0;color:#111}
 .it.late{border-left:5px solid var(--co)}
 .it small{opacity:.8}
 .meta{flex:1;min-width:220px}
@@ -59,7 +59,13 @@ textarea{width:100%;min-height:60px}
 <body>
 <main id="app"></main>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { initializeFirestore, doc, setDoc, deleteDoc, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const TEACHER_CODE="prof141";
+
 const ST=[
 ["Introduction, choix du problème",1,[
 ["1. Introduction à l’innovation","P",30],
@@ -115,14 +121,7 @@ const ST=[
 ];
 
 const TY={P:"Présentation",E:"Exercice",A:"Atelier"};
-const LB={
-todo:"À faire",
-fait:"Terminé par l’apprenti",
-rendu:"Rendu",
-valid:"Validé",
-amel:"À améliorer",
-corr:"À corriger"
-};
+const LB={todo:"À faire",fait:"Terminé par l’apprenti",rendu:"Rendu",valid:"Validé",amel:"À améliorer",corr:"À corriger"};
 
 const ALL=[];
 ST.forEach((s,i)=>s[2].forEach((t,j)=>ALL.push({id:i+"-"+j,s:i,n:t[0],ty:t[1],m:t[2]})));
@@ -153,9 +152,7 @@ if(g.done)return"fait";
 return"todo";
 }
 
-function notifyError(message){
-alert(message);
-}
+function notifyError(message){alert(message);}
 
 function save(u,id,patch){
 const cur=G(u,id);
@@ -168,12 +165,15 @@ notifyError("Erreur : les données n’ont pas pu être enregistrées. Vérifie 
 }
 
 const fmt=d=>new Date(d+"T12:00").toLocaleDateString("fr-CH",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{
+const n=new Date();
+return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+};
 
 function dueInfo(t,g){
 if(!g.due)return null;
 const diff=Math.round((new Date(g.due+"T12:00")-new Date(today()+"T12:00"))/864e5);
-if(diff<0)return{text:"En retard",cls:""};
+if(diff<0)return{text:"En retard",cls:"",late:true};
 if(diff===0)return{text:"À rendre aujourd’hui",cls:"today"};
 if(diff<=3)return{text:"À rendre dans "+diff+" j",cls:"soon"};
 return{text:"À rendre dans "+diff+" j",cls:"sent"};
@@ -207,7 +207,7 @@ return $("div",{c:"leg"},
 $("b",{},"Légende :"),
 $("span",{},$("i",{style:"background:var(--fa)"}),LB.todo),
 $("span",{},$("i",{style:"background:var(--dn)"}),LB.fait),
-$("span",{},$("i",{style:"background:#22c55e"}),LB.rendu),
+$("span",{},$("i",{style:"background:#a7f3d0"}),LB.rendu),
 $("span",{},$("i",{style:"background:var(--ok)"}),LB.valid),
 $("span",{},$("i",{style:"background:var(--am)"}),LB.amel),
 $("span",{},$("i",{style:"background:var(--co)"}),LB.corr)
@@ -245,7 +245,7 @@ act.append(comment);
 const link=$("input",{c:"link",placeholder:"Lien OneDrive, Teams, Drive, GitHub…",value:g.link||""});
 link.onchange=()=>{
 const value=link.value.trim();
-save(u,t.id,{link:value,done:value?true:g.done});
+save(u,t.id,{link:value,done:value?true:!!g.done});
 };
 act.append(link);
 
@@ -262,7 +262,7 @@ save(u,t.id,{done:!g.done,at:Date.now()});
 }
 }
 
-return $("div",{c:"it s-"+s+(due&&due.text==="En retard"?" late":"")},meta,act);
+return $("div",{c:"it s-"+s+(due&&due.late?" late":"")},meta,act);
 }
 
 function list(u,teach){
@@ -301,7 +301,12 @@ $("p",{c:"mu"},"Le total concerne toutes les entrées du journal, même celles q
 ));
 
 const search=$("input",{placeholder:"Rechercher dans le journal…",value:jrSearch,style:"width:100%"});
-search.oninput=()=>{jrSearch=search.value;render();};
+search.oninput=()=>{
+jrSearch=search.value;
+render();
+const again=document.querySelector("main input[placeholder^='Rechercher']");
+if(again){again.focus();again.setSelectionRange(jrSearch.length,jrSearch.length);}
+};
 out.append($("div",{c:"card"},search));
 
 if(edit){
@@ -561,6 +566,16 @@ tab=asS?"liv":"ov";
 sel=null;
 render();
 }},asS?"↩ Retour enseignant":"Tester en apprenti"):"",
+!isT?$("button",{onclick:()=>{
+if(prompt("Code enseignant ?")===TEACHER_CODE){
+localStorage.setItem("prof141","1");
+location.reload();
+}
+}},"Enseignant"):"",
+isT&&!asS?$("button",{onclick:()=>{
+localStorage.removeItem("prof141");
+location.reload();
+}},"Quitter le mode enseignant"):"",
 asS&&D.students[uid]?$("button",{onclick:()=>{
 if(confirm("Supprimer ton profil de test ?")){
 db.doc("students/"+uid).delete().catch(()=>notifyError("Erreur : suppression impossible."));
@@ -584,7 +599,7 @@ $("nav",{},(T()?[
 let body;
 
 if(failed){
-body=$("p",{},"Connecte-toi à claude.ai pour utiliser 141Work.");
+body=$("p",{},"Impossible de se connecter à la base de données. Recharge la page.");
 }else if(!ready){
 body=$("p",{c:"mu"},"Chargement…");
 }else if(T()){
@@ -617,43 +632,42 @@ notifyError("Erreur : impossible de charger les données. Vérifie ta connexion.
 
 (async()=>{
 render();
-
 try{
-const u=await claude.use("user");
-db=await claude.use("db");
+const app=initializeApp({
+apiKey:"AIzaSyAYFzlMTZUjCWiM58o_7d83a1DXYLLy2ak",
+authDomain:"w-56027.firebaseapp.com",
+projectId:"w-56027",
+storageBucket:"w-56027.firebasestorage.app",
+messagingSenderId:"32684371167",
+appId:"1:32684371167:web:bbdf8d2dfcc4843716cd6a"
+});
+const auth=getAuth(app);
+await signInAnonymously(auth);
+const fdb=initializeFirestore(app,{ignoreUndefinedProperties:true});
 
-if(!u||!db){
-failed=true;
-return render();
-}
+db={
+doc:p=>({
+set:d=>setDoc(doc(fdb,p),d),
+delete:()=>deleteDoc(doc(fdb,p))
+}),
+collection:c=>({
+add:d=>addDoc(collection(fdb,c),d),
+onSnapshot:(ok,err)=>onSnapshot(collection(fdb,c),ok,err)
+})
+};
 
-uid=await u.id();
-isT=await u.canEdit();
+uid=auth.currentUser.uid;
+isT=localStorage.getItem("prof141")==="1";
 
 snap("roster",d=>D.roster=d.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.n.localeCompare(b.n)));
-
-snap("students",d=>{
-D.students={};
-d.forEach(x=>D.students[x.id]=x.data());
-ready=true;
-});
-
-snap("progress",d=>{
-D.prog={};
-d.forEach(x=>D.prog[x.id]=x.data());
-});
-
+snap("students",d=>{D.students={};d.forEach(x=>D.students[x.id]=x.data());ready=true});
+snap("progress",d=>{D.prog={};d.forEach(x=>D.prog[x.id]=x.data())});
 snap("cal",d=>D.cal=d.map(x=>({id:x.id,...x.data()})));
 snap("journal",d=>D.jr=d.map(x=>({id:x.id,...x.data()})));
 
-setTimeout(()=>{
-if(!ready){
-ready=true;
-render();
-}
-},8000);
-
+setTimeout(()=>{if(!ready){ready=true;render()}},8000);
 }catch(e){
+console.error(e);
 failed=true;
 render();
 }
